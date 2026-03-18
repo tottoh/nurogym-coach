@@ -1,6 +1,19 @@
-# Knowledge Base
+# NuroGym Knowledge Base
 
-This directory contains the knowledge documents that power your AI coach. The documents are embedded into ChromaDB and used for RAG (Retrieval-Augmented Generation) to provide accurate, domain-specific responses.
+This directory contains the knowledge documents that power **NuroCoach** — the AI fitness companion for NuroGym. Documents are embedded into ChromaDB and used for RAG (Retrieval-Augmented Generation) to provide accurate, neuro-inclusive responses.
+
+## NuroGym Documents
+
+| File | Topic |
+|------|-------|
+| `01-welcome-to-nurogym.md` | Introduction, why fitness matters, who NuroGym is for |
+| `02-exercise-for-neurodivergent-users.md` | Adaptive exercise for autism, Down syndrome, cerebral palsy |
+| `03-mental-wellness-and-motivation.md` | Mood support, breathing exercises, motivation strategies |
+| `04-caregiver-support-guide.md` | Guidance for caregivers and support workers |
+| `05-sensory-friendly-movement.md` | Sensory processing differences and sensory-friendly exercise design |
+| `06-nutrition-and-recovery.md` | Hydration, nutrition, sleep, and recovery |
+
+## How It Works
 
 ## How It Works
 

@@ -1,84 +1,50 @@
-# Coach Agent Template
+# NuroGym AI Agent — NuroCoach
 
-A configurable AI coaching chatbot template built with Next.js, ChromaDB (RAG), and multi-LLM provider support. Create your own domain-specific AI coach by customizing the configuration and knowledge base.
+NuroCoach is a neuro-inclusive AI fitness and wellness companion built on the Coach Agent Template. It is designed specifically for individuals with **autism, Down syndrome, and cerebral palsy**, as well as their **caregivers and support workers**.
+
+NuroCoach provides personalised exercise guidance, mood-aware wellness support, and bilingual (English / Thai) interactions — all in plain, accessible language.
+
+---
 
 ## Features
 
-- **Configurable Coach Identity**: Define your coach's name, persona, expertise, and behavior via JSON config
-- **RAG Knowledge Base**: Add your domain-specific documents to the knowledge base for accurate retrieval
-- **Web Search**: Time-sensitive queries are augmented with live web search results
-- **Multi-LLM Support**: OpenAI, Azure OpenAI, OpenRouter, and Google Gemini
+- **Neuro-Inclusive Design**: Plain language, no jargon, every fitness term explained
+- **RAG Knowledge Base**: Domain-specific knowledge covering adaptive exercise, sensory-friendly movement, mental wellness, caregiver support, and nutrition
+- **Bilingual**: Full English and Thai (ภาษาไทย) support — users and caregivers can communicate in either language
+- **Mood-Aware Wellness**: Responds with empathy to emotional state; provides breathing exercises and motivational support
+- **Safety Guardrails**: Configured rules for seizure safety, overexertion, pain, and mental health crisis
+- **Web Search**: Augments responses with current research and news about neurodivergent fitness
 - **Streaming Responses**: Real-time token streaming via Vercel AI SDK
-- **Multilingual**: Detects and responds in the user's language (TH, EN, ZH, JA, KO)
-- **Safety Guardrails**: Configurable safety rules for your domain
+- **Multi-LLM Support**: Google Gemini (default), OpenAI, Azure OpenAI, OpenRouter
 - **Public REST API**: Non-streaming and streaming (SSE) endpoints for external integrations
-- **Embeddable**: Standalone `/embed` page designed for iframe integration
-- **Multi-User Ready**: Browser-local chat history — each user gets isolated sessions
+- **Embeddable**: Standalone `/embed` page for iframe integration into NuroGym or other platforms
+- **Multi-User Ready**: Browser-local chat history — each user session is isolated
+
+---
 
 ## Quick Start
 
 ### 1. Clone and Configure
 
 ```bash
-git clone https://github.com/your-org/coach-agent-template.git
-cd coach-agent-template
+git clone https://github.com/your-org/nurogym-agent.git
+cd nurogym-agent
 
 # Copy environment template
 cp .env.example .env
-# Edit .env with your API keys
+# Edit .env — add your Google Gemini API key (minimum required)
 ```
 
-### 2. Customize Your Coach
+### 2. Set Your API Key
 
-Edit `config/coach.sample.json` to define your coach:
-
-```json
-{
-  "version": "1.0.0",
-  "identity": {
-    "name": "FitCoach",
-    "persona": "expert fitness and wellness coach",
-    "createdBy": "Your Organization",
-    "gender": "neutral",
-    "defaultLanguage": "en"
-  },
-  "expertise": {
-    "domain": "Fitness & Wellness",
-    "areas": [
-      {
-        "id": "training",
-        "name": "Training Programs",
-        "description": "Workout routines, exercise techniques, and program design"
-      },
-      {
-        "id": "nutrition",
-        "name": "Nutrition",
-        "description": "Meal planning, macros, and dietary guidance"
-      }
-    ],
-    "terminology": []
-  },
-  "webSearch": {
-    "enabled": true,
-    "queryPrefix": "fitness",
-    "timeSensitivePatterns": ["latest", "recent", "current", "news"]
-  }
-}
-```
-
-### 3. Add Your Knowledge Base
-
-Add markdown files to `docs/knowledge/`:
+The default LLM provider is **Google Gemini**. In `.env`:
 
 ```
-docs/knowledge/
-├── 01-getting-started.md
-├── 02-exercises.md
-├── 03-nutrition.md
-└── README.md
+GOOGLE_API_KEY=your-gemini-api-key-here
+SERVICE_PROVIDER=gemini
 ```
 
-### 4. Deploy
+### 3. Deploy
 
 ```bash
 chmod +x deploy.sh
@@ -87,47 +53,97 @@ chmod +x deploy.sh
 
 The app will be available at `http://localhost:3003`.
 
-## Configuration Guide
+---
 
-### Coach Config (`config/coach.sample.json`)
+## Manual Setup (without Docker)
 
-| Section | Purpose |
-|---------|---------|
-| `identity` | Coach name, persona, creator, gender (for pronouns), default language |
-| `expertise` | Domain name, expertise areas, terminology glossary |
-| `safety` | Enable/disable safety rules, define triggers and instructions |
-| `webSearch` | Enable/disable, query prefix, time-sensitive patterns |
-| `behavior` | Opening greeting, prohibited behaviors |
-| `localStorage` | Key prefix for browser storage |
+```bash
+# Install dependencies
+npm install
 
-### Environment Variables
+# Start ChromaDB locally
+pip install chromadb
+chroma run --path ./chromadb --port 8003
 
-| Variable | Description |
-|----------|-------------|
-| `COACH_CONFIG_PATH` | Path to coach config JSON (default: `./config/coach.sample.json`) |
-| `SERVICE_PROVIDER` | LLM provider: `gemini`, `openai`, `azure_openai`, `openrouter` |
-| `GOOGLE_API_KEY` | Google Gemini API key |
-| `CHROMA_COLLECTION_NAME` | ChromaDB collection name (default: `coach_knowledge`) |
-| `DOCUMENTS_FOLDER` | Path to knowledge documents (default: `docs/knowledge`) |
+# Seed the NuroGym knowledge base
+npm run seed
+
+# Run dev server
+npm run dev
+```
+
+---
+
+## NuroGym Knowledge Base
+
+The knowledge base is located in `docs/knowledge/` and contains 6 documents:
+
+| File | Contents |
+|------|----------|
+| `01-welcome-to-nurogym.md` | Overview of NuroGym, why fitness matters, who it's for |
+| `02-exercise-for-neurodivergent-users.md` | Adaptive exercise guides for autism, Down syndrome, and cerebral palsy |
+| `03-mental-wellness-and-motivation.md` | Mood support, breathing exercises, motivation strategies |
+| `04-caregiver-support-guide.md` | Communication tips, safety monitoring, weekly planning for caregivers |
+| `05-sensory-friendly-movement.md` | Sensory processing differences, environment design, sensory break strategies |
+| `06-nutrition-and-recovery.md` | Hydration, pre/post-exercise nutrition, sleep, condition-specific guidance |
+
+To add or update knowledge: edit or add `.md` files, then run `./deploy.sh seed`.
+
+---
+
+## Coach Configuration
+
+The NuroCoach configuration is in `config/nurogym.json`. Key settings:
+
+```json
+{
+  "identity": {
+    "name": "NuroCoach",
+    "persona": "warm, patient, neuro-inclusive fitness and wellness companion",
+    "createdBy": "NuroGym",
+    "defaultLanguage": "en"
+  },
+  "expertise": {
+    "domain": "Neurodivergent Fitness & Wellness",
+    "areas": [
+      "Adaptive Exercise",
+      "Sensory-Friendly Movement",
+      "Mental Wellness & Motivation",
+      "Caregiver & Support Worker Guidance",
+      "Nutrition & Recovery"
+    ]
+  }
+}
+```
+
+See the full file for all safety rules, terminology glossary, and behavior settings.
+
+---
+
+## Environment Variables
+
+| Variable | Description | NuroGym Default |
+|----------|-------------|-----------------|
+| `COACH_CONFIG_PATH` | Path to coach config JSON | `./config/nurogym.json` |
+| `SERVICE_PROVIDER` | LLM provider | `gemini` |
+| `GOOGLE_API_KEY` | Google Gemini API key | — |
+| `NEXT_PUBLIC_COACH_NAME` | Display name | `NuroCoach` |
+| `NEXT_PUBLIC_COACH_DOMAIN` | Domain label | `Neurodivergent Fitness & Wellness` |
+| `CHROMA_COLLECTION_NAME` | ChromaDB collection | `nurogym_knowledge` |
+| `DOCUMENTS_FOLDER` | Knowledge base path | `docs/knowledge` |
+| `SEARXNG_URL` | SearXNG web search URL | `https://xng.quest.ac` |
+| `V1_API_KEY` | Optional API auth key for `/api/v1/*` | — |
+| `ALLOWED_ORIGINS` | CORS origins | `*` |
 
 See `.env.example` for all options.
 
-## deploy.sh Commands
-
-| Command | Description |
-|---------|-------------|
-| `./deploy.sh deploy` | Full deployment: build, start ChromaDB, seed documents, start frontend |
-| `./deploy.sh seed` | Re-embed documents into ChromaDB (run after adding/editing docs) |
-| `./deploy.sh build` | Build Docker images without starting services |
-| `./deploy.sh rebuild` | Stop, rebuild from scratch (no cache), and redeploy |
-| `./deploy.sh backup` | Export ChromaDB data, docs, config, and .env to timestamped backup |
-| `./deploy.sh restore <file>` | Restore from a backup archive |
+---
 
 ## Public REST API
 
 ### Authentication
 
-If `V1_API_KEY` is set in `.env`, include the header:
+If `V1_API_KEY` is set, include the header:
 ```
 X-API-Key: your-api-key-here
 ```
@@ -137,12 +153,14 @@ X-API-Key: your-api-key-here
 ```bash
 curl -X POST http://localhost:3003/api/v1/chat \
   -H "Content-Type: application/json" \
-  -d '{"message": "How do I get started?"}'
+  -d '{"message": "What exercise can I do if I use a wheelchair?"}'
 ```
 
 ### POST /api/v1/chat/stream — Streaming (SSE)
 
-Returns Server-Sent Events stream of text chunks.
+Returns a Server-Sent Events stream of text chunks.
+
+---
 
 ## Iframe Embedding
 
@@ -156,142 +174,95 @@ Returns Server-Sent Events stream of text chunks.
 ></iframe>
 ```
 
+---
+
+## deploy.sh Commands
+
+| Command | Description |
+|---------|-------------|
+| `./deploy.sh deploy` | Full deployment: build, start ChromaDB, seed documents, start frontend |
+| `./deploy.sh seed` | Re-embed knowledge base documents into ChromaDB |
+| `./deploy.sh build` | Build Docker images without starting services |
+| `./deploy.sh rebuild` | Stop, rebuild from scratch (no cache), redeploy |
+| `./deploy.sh backup` | Export ChromaDB data, docs, config, and .env to timestamped backup |
+| `./deploy.sh restore <file>` | Restore from a backup archive |
+
+---
+
 ## Project Structure
 
 ```
-coach-agent-template/
+nurogym-agent/
 ├── config/
-│   └── coach.sample.json       # Coach configuration
+│   ├── nurogym.json            # NuroGym coach configuration
+│   └── coach.sample.json       # Generic template config (reference only)
 ├── docs/
-│   └── knowledge/              # Knowledge base documents
-│       ├── 01-getting-started.md
-│       ├── 02-core-concepts.md
-│       └── README.md
+│   └── knowledge/              # NuroGym knowledge base
+│       ├── 01-welcome-to-nurogym.md
+│       ├── 02-exercise-for-neurodivergent-users.md
+│       ├── 03-mental-wellness-and-motivation.md
+│       ├── 04-caregiver-support-guide.md
+│       ├── 05-sensory-friendly-movement.md
+│       └── 06-nutrition-and-recovery.md
 ├── src/
 │   ├── lib/
-│   │   ├── config/
-│   │   │   ├── types.ts        # CoachConfig TypeScript interfaces
-│   │   │   └── coachConfig.ts  # Config loader
-│   │   └── i18n/
-│   │       ├── translations.ts # Multilingual translations
-│   │       └── LocaleContext.tsx
+│   │   ├── config/             # Config loader and types
+│   │   └── i18n/               # EN + TH translations
 │   ├── templates/
-│   │   └── systemPrompt.ts     # Config-driven system prompt
+│   │   └── systemPrompt.ts     # Config-driven system prompt builder
 │   ├── pages/
 │   │   ├── index.js            # Landing page
 │   │   ├── chat.js             # Chat page
-│   │   ├── embed.js            # Embeddable chat widget
+│   │   ├── embed.js            # Embeddable widget
 │   │   └── api/
-│   │       ├── v1/chat/        # Public REST API
-│   │       └── search/         # Web search endpoint
-│   └── components/
+│   │       ├── chat/           # Internal streaming chat API
+│   │       ├── v1/chat/        # Public REST API (non-streaming + SSE)
+│   │       ├── chroma/         # ChromaDB proxy
+│   │       └── search/         # Web search proxy
+│   └── components/             # React UI components
 ├── docker-compose.yml
 ├── Dockerfile
 ├── deploy.sh
 └── .env.example
 ```
 
-## Adding Knowledge
+---
 
-1. Add or edit markdown files in `docs/knowledge/`
-2. Run `./deploy.sh seed` to re-embed documents
-3. The coach will immediately use the updated knowledge
+## Safety Features
 
-## Manual Setup (without Docker)
+NuroCoach has 5 built-in safety rules:
 
-```bash
-# Install dependencies
-npm install
+| Rule | Trigger | Response |
+|------|---------|---------|
+| Medical Clearance | New exercise, pain, injury | Recommend doctor/physiotherapist consultation |
+| Seizure Safety | Epilepsy, seizure history | Supervised exercise guidance, environment safety |
+| Pain Stop | Pain, dizziness, chest pain | Stop immediately, rest, seek help if needed |
+| Mental Health Crisis | Hopelessness, self-harm language | Empathetic response + crisis hotline numbers |
+| Overexertion | Exhaustion, overwhelm, giving up | Acknowledge feelings, suggest rest or easier option |
 
-# Start ChromaDB locally
-pip install chromadb
-chroma run --path ./chromadb --port 8003
-
-# Seed documents
-npm run seed
-
-# Run dev server
-npm run dev
-```
-
-## Customization Examples
-
-### Fitness Coach
-
-```json
-{
-  "identity": {
-    "name": "FitCoach",
-    "persona": "certified personal trainer and nutrition specialist",
-    "defaultLanguage": "en"
-  },
-  "expertise": {
-    "domain": "Fitness & Wellness",
-    "areas": [
-      {"id": "strength", "name": "Strength Training", "description": "..."},
-      {"id": "cardio", "name": "Cardio & Endurance", "description": "..."},
-      {"id": "nutrition", "name": "Sports Nutrition", "description": "..."}
-    ]
-  },
-  "webSearch": {
-    "queryPrefix": "fitness workout"
-  }
-}
-```
-
-### Music Teacher
-
-```json
-{
-  "identity": {
-    "name": "MaestroBot",
-    "persona": "experienced music teacher specializing in piano and music theory",
-    "defaultLanguage": "en"
-  },
-  "expertise": {
-    "domain": "Music Education",
-    "areas": [
-      {"id": "piano", "name": "Piano Technique", "description": "..."},
-      {"id": "theory", "name": "Music Theory", "description": "..."},
-      {"id": "practice", "name": "Practice Methods", "description": "..."}
-    ]
-  },
-  "webSearch": {
-    "queryPrefix": "music piano"
-  }
-}
-```
-
-### Language Tutor
-
-```json
-{
-  "identity": {
-    "name": "LingoCoach",
-    "persona": "polyglot language tutor with expertise in immersive learning",
-    "defaultLanguage": "en"
-  },
-  "expertise": {
-    "domain": "Language Learning",
-    "areas": [
-      {"id": "grammar", "name": "Grammar", "description": "..."},
-      {"id": "vocabulary", "name": "Vocabulary Building", "description": "..."},
-      {"id": "conversation", "name": "Conversational Practice", "description": "..."}
-    ]
-  }
-}
-```
+---
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|---------|
 | ChromaDB not ready | Check logs: `docker compose logs chromadb` |
-| LLM not responding | Verify `SERVICE_PROVIDER` and API key in `.env` |
+| NuroCoach not responding | Verify `SERVICE_PROVIDER` and API key in `.env` |
 | Web search not working | Check `SEARXNG_URL` is reachable |
-| Empty responses | Run `./deploy.sh seed` to embed documents |
-| Config not loading | Check `COACH_CONFIG_PATH` points to valid JSON |
+| Empty or generic responses | Run `./deploy.sh seed` to embed the knowledge base |
+| Config not loading | Check `COACH_CONFIG_PATH` points to `./config/nurogym.json` |
+| Thai language not working | Ensure `NEXT_PUBLIC_COACH_DOMAIN` is set correctly |
+
+---
+
+## About NuroGym
+
+NuroGym is a full-stack, neurodivergent-friendly fitness application. People with disabilities are **three times more likely** to face chronic diseases due to physical inactivity. NuroGym bridges this gap with neuro-inclusive design, AI-powered personalisation, and accessible interfaces — shifting the mindset of exercise from a "chore" to a fun and rewarding activity.
+
+**NuroCoach is the AI heart of NuroGym** — a companion that understands neurodivergent needs, speaks plainly, and meets every user exactly where they are.
+
+---
 
 ## License
 
-MIT License - feel free to use this template for your own AI coaching projects.
+MIT License — built on the Coach Agent Template.

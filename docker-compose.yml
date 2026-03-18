@@ -45,7 +45,7 @@ services:
       - CHUNK_SIZE=768
       - CHUNK_OVERLAP=150
       - DOCUMENTS_FOLDER=/app/docs/knowledge
-      - COACH_CONFIG_PATH=/app/config/coach.sample.json
+      - COACH_CONFIG_PATH=/app/config/nurogym.json
     volumes:
       - ./docs/knowledge:/app/docs/knowledge
       - ./config:/app/config
